@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Filament\Resources\Posts\Pages;
+
+use App\Filament\Resources\Posts\PostResource;
+use App\Models\Post;
+use Filament\Actions\CreateAction;
+use Filament\Resources\Components\Tab;
+use Filament\Resources\Pages\ListRecords;
+use Illuminate\Database\Eloquent\Builder;
+
+class ListPosts extends ListRecords
+{
+    protected static string $resource = PostResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make(),
+        ];
+    }
+
+    public function getTabs(): array
+    {
+        return [
+            'all' => Tab::make('All')
+                ->badge(fn () => Post::query()->count())
+                ->deferBadge(),
+            'published' => Tab::make('Published')
+                ->badge(fn () => Post::query()->whereNotNull('published_at')->count())
+                ->deferBadge()
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('published_at')),
+            'draft' => Tab::make('Draft')
+                ->badge(fn () => Post::query()->whereNull('published_at')->count())
+                ->deferBadge()
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('published_at')),
+        ];
+    }
+}
